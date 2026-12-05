@@ -203,27 +203,73 @@ function loadOrder() {
 const form = document.querySelector('#booking-form');
 const result = document.querySelector('#booking-result');
 
-// 7a. Turn off the browser's own bubbles: we show our own messages
-
-
-// 7b. messageFor(input): return a message for the first problem, or ''
+// 7a – switch off the browser's own bubbles: we show our own messages
+form.noValidate = true;
+ 
+// 7b – a message for the first problem of a field, or '' if it is valid
 function messageFor(input) {
   const v = input.validity;
   if (v.valueMissing) return 'Please fill in this field.';
-  // TODO 7b: typeMismatch, tooShort, rangeUnderflow / rangeOverflow, customError
+  if (v.typeMismatch) return 'Please enter a valid email address.';
+  if (v.tooShort) return `Please enter at least ${input.minLength} characters.`;
+  if (v.rangeUnderflow || v.rangeOverflow) {
+    return `Guests must be between ${input.min} and ${input.max}.`;
+  }
+  if (v.customError) return input.validationMessage;
   return '';
 }
+ 
+// 7c – check one field, show its message, return true if it is valid
+function checkField(input) {
+  if (input.id === 'date' && input.value) {          // our own rule: no past dates
+    const d = new Date();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const today = `${d.getFullYear()}-${month}-${day}`;          // e.g. 2026-11-30
+    const msg = input.value < today ? 'The date cannot be in the past.' : '';
+    input.setCustomValidity(msg);
+  }
+  const message = messageFor(input);
+  document.querySelector(`#${input.id}-error`).textContent = message;
+  input.classList.toggle('is-invalid', message !== '');
+  input.setAttribute('aria-invalid', message !== '');
+  return message === '';
+}
 
-// 7c. checkField(input): show the message under the field; return true if valid
 
-
-// 7d. Check each input when the user leaves it ("blur")
-
-
-// 7e. Character counter for the message box
-
-
-// 7f. On submit: stop the page reloading, check every field, show the result
+// 7d – check a field when the user leaves it
+const fields = form.querySelectorAll('input');
+for (const input of fields) {
+  input.addEventListener('blur', () => checkField(input));
+}
+ 
+// 7e – character counter for the message box
+const messageBox = document.querySelector('#message');
+messageBox.addEventListener('input', () => {
+  const count = messageBox.value.length;
+  document.querySelector('#message-count').textContent = `${count} / 200 characters`;
+});
+ 
+// 7f – on submit: stay on the page, check everything, then show the result
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+ 
+  let allValid = true;
+  for (const input of fields) {
+    if (!checkField(input)) allValid = false;
+  }
+  if (!allValid) {
+    form.querySelector('.is-invalid').focus();
+    result.textContent = '';
+    return;
+  }
+ 
+  const data = Object.fromEntries(new FormData(form));
+  result.textContent =
+    `Thank you, ${data.name}! Your table for ${data.guests} on ${data.date} is requested.`;
+  form.reset();
+  document.querySelector('#message-count').textContent = '0 / 200 characters';
+});
 
 
 
