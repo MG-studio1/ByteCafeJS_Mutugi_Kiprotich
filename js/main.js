@@ -47,7 +47,7 @@ if (isOpen(now.getDay(), now.getHours())) {
 let menu = menuData;           // PART 8: change to  let menu = [];
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
-let order = [];                // PART 6: change to  let order = loadOrder();
+let order = loadOrder();                // PART 6: change to  let order = loadOrder();
 
 // ---------------------------------------------------------------------
 // PART 4 – Render the menu: create one table row per item
@@ -138,6 +138,16 @@ const orderList = document.querySelector('#order-list');
 const orderEmpty = document.querySelector('#order-empty');
 
 // 6a. ONE click listener on menuBody for every Add button
+menuBody.addEventListener('click', (event) => {
+  const button = event.target.closest('.add-btn');
+  if (!button) return;
+ 
+  const id = Number(button.dataset.id);              // data-* values are strings
+  const item = menu.find((m) => m.id === id);
+  order = addToOrder(order, item);
+  saveOrder();
+  renderOrder();
+});
 
 
 // 6b. Draw the order (given – read it carefully, you will be asked about it)
@@ -160,11 +170,32 @@ function renderOrder() {
 }
 
 // 6c. Remove buttons (delegation on orderList) and the "Clear order" button
+orderList.addEventListener('click', (event) => {
+  const button = event.target.closest('.remove-btn');
+  if (!button) return;
+ 
+  order = removeFromOrder(order, Number(button.dataset.id));
+  saveOrder();
+  renderOrder();
+});
+ 
+document.querySelector('#clear-order').addEventListener('click', () => {
+  order = [];
+  saveOrder();
+  renderOrder();
+});
 
 
 // 6d. saveOrder() and loadOrder() with localStorage
 
-
+function saveOrder() {
+  localStorage.setItem('byteCafeOrder', JSON.stringify(order));
+}
+ 
+function loadOrder() {
+  const saved = localStorage.getItem('byteCafeOrder');
+  return saved ? JSON.parse(saved) : [];
+}
 
 // ---------------------------------------------------------------------
 // PART 7 – Form validation with the Constraint Validation API

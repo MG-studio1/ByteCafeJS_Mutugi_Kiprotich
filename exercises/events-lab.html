@@ -106,7 +106,13 @@
       log(`keydown: key = "${event.key}"`);
       // EXPERIMENT C2: stop the user from typing digits. Write your code here.
     });
-    keyBox.addEventListener('input', () => log(`input: value is now "${keyBox.value}"`));
+    keyBox.addEventListener('keydown', (event) => {
+  log(`keydown: key = "${event.key}"`);
+  // EXPERIMENT C2: type these three lines here
+  if (event.key >= '0' && event.key <= '9') {
+    event.preventDefault();          // the browser does not insert the character
+  }
+});
   </script>
 </body>
 </html>
