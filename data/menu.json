@@ -10,5 +10,6 @@
   { "id": 9,  "name": "Beef Pilau",          "description": "Spiced rice with tender beef",                     "category": "food",   "size": "Plate",   "price": 400 },
   { "id": 10, "name": "Samosa (2 pcs)",      "description": "Crispy pastry with spiced beef or vegetables",     "category": "snacks", "size": "–",       "price": 100 },
   { "id": 11, "name": "Bug-Fix Muffin",      "description": "Blueberry muffin, baked every morning",            "category": "snacks", "size": "–",       "price": 150 },
-  { "id": 12, "name": "Mandazi (3 pcs)",     "description": "Lightly sweet East African doughnuts",             "category": "snacks", "size": "–",       "price": 60 }
+  { "id": 12, "name": "Mandazi (3 pcs)",     "description": "Lightly sweet East African doughnuts",             "category": "snacks", "size": "–",       "price": 60 },
+  { "id":13, "name": "Kebab(Special)",       "description": "Mango, passion or pineapple",                      "category": "food",    "size": "Medium",  "price": 60 }
 ]

@@ -10,7 +10,6 @@ import {
   formatPrice, greeting, isOpen, filterByCategory, searchItems,
   orderTotal, countItems, addToOrder, removeFromOrder,
 } from './logic.js';
-import { menu as menuData } from './menu-data.js';   // PART 8: delete this line
 
 console.log('main.js is running');                    // PART 0: check the console
 
@@ -44,7 +43,7 @@ if (isOpen(now.getDay(), now.getHours())) {
 // ---------------------------------------------------------------------
 // Application state: the data the page is drawn from
 // ---------------------------------------------------------------------
-let menu = menuData;           // PART 8: change to  let menu = [];
+let menu = [];           // PART 8: change to  let menu = [];
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
 let order = loadOrder();                // PART 6: change to  let order = loadOrder();
@@ -278,9 +277,24 @@ form.addEventListener('submit', (event) => {
 // ---------------------------------------------------------------------
 // 8a. async function loadMenu() { … }
 
+async function loadMenu() {
+  menuStatus.textContent = 'Loading the menu…';
+  try {
+    const response = await fetch('data/menu.json');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    menu = await response.json();
+    renderMenu();
+  } catch (error) {
+    console.error('Could not load the menu:', error);
+    menuStatus.textContent = 'Sorry, the menu could not be loaded. Please try again.';
+    menuStatus.classList.add('is-error');
+  }
+}
 
 // ---------------------------------------------------------------------
 // Start the page
 // ---------------------------------------------------------------------
-renderMenu();                  // PART 8: replace with loadMenu();
+loadMenu();                  // PART 8: replace with loadMenu();
 renderOrder();
