@@ -69,7 +69,7 @@ function createRow(item) {
   size.textContent = item.size;
  
   const price = document.createElement('td');
-  price.textContent = item.price;
+  price.textContent = formatPrice(item.price);
   price.classList.add('num');
  
   const action = document.createElement('td');
@@ -86,22 +86,48 @@ function createRow(item) {
 }
 
 // 4b. Empty the table body, then add one row per visible item
-function renderMenu() {
-  const visible = menu;        // PART 5 will change this line
- 
-  menuBody.replaceChildren();                       // remove the old rows
-  for (const item of visible) {
-    menuBody.append(createRow(item));
-  }
-}
+
 
 // ---------------------------------------------------------------------
 // PART 5 – Events: filter buttons and the search box
 // ---------------------------------------------------------------------
 // 5a. Filter buttons (one listener on .filters)
+const filters = document.querySelector('.filters');
+ 
+filters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter');
+  if (!button) return;                               // clicked between the buttons
+ 
+  category = button.dataset.category;
+  for (const b of filters.querySelectorAll('.filter')) {
+    b.classList.toggle('is-active', b === button);
+  }
+  renderMenu();
+});
 
 
 // 5b. Search box ("input" event)
+document.querySelector('#search').addEventListener('input', (event) => {
+  searchText = event.target.value;
+  renderMenu();
+});
+
+// 5c – change renderMenu(): the first line and the status at the end
+function renderMenu() {
+  const visible = searchItems(filterByCategory(menu, category), searchText);
+ 
+  menuBody.replaceChildren();
+  for (const item of visible) {
+    menuBody.append(createRow(item));
+  }
+ 
+  if (visible.length === 0) {
+    menuStatus.textContent = 'No items match your search.';
+  } else {
+    menuStatus.textContent = `Showing ${visible.length} of ${menu.length} items`;
+  }
+}
+
 
 
 
