@@ -21,12 +21,23 @@ const now = new Date();
 
 // 3a. Put the current year into <span id="year"> in the footer
 
+document.querySelector('#year').textContent = now.getFullYear();
 
 // 3b. Put greeting(hour) + "!" into <p id="greeting"> (hour = now.getHours())
 
+document.querySelector('#greeting').textContent = `${greeting(now.getHours())}!`;
 
 // 3c. Use isOpen(day, hour) to fill <p id="open-status">:
 //     "Open now" + class is-open, or "Closed – see you soon" + class is-closed
+const openStatus = document.querySelector('#open-status');
+if (isOpen(now.getDay(), now.getHours())) {
+  openStatus.textContent = 'Open now';
+  openStatus.classList.add('is-open');
+} else {
+  openStatus.textContent = 'Closed – see you soon';
+  openStatus.classList.add('is-closed');
+}
+
 
 
 
