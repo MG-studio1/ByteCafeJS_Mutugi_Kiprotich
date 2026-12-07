@@ -95,6 +95,14 @@ test('2i removeFromOrder does NOT change the original array', () => {
   expectEqual([result.length, order.length], [1, 2]);
 });
 
+// ---------------- 2j decreaseQty
+test('2j decreaseQty lowers a line quantity without changing the original', () => {
+  const result = logic.decreaseQty(order, 1);
+  expectEqual([result[0].qty, order[0].qty], [1, 2]);
+});
+test('2j decreaseQty removes a line when its quantity is one', () =>
+  expectEqual(logic.decreaseQty([{ id: 7, name: 'Test', price: 99, qty: 1 }], 7), []));
+
 // ---------------- show the results on the page
 const list = document.querySelector('#results');
 for (const r of results) {

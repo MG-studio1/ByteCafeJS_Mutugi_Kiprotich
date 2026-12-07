@@ -8,7 +8,7 @@
 // =====================================================================
 import {
   formatPrice, greeting, isOpen, filterByCategory, searchItems,
-  orderTotal, countItems, addToOrder, removeFromOrder,
+  orderTotal, countItems, addToOrder, removeFromOrder, decreaseQty,
 } from './logic.js';
 
 console.log('main.js is running');                    // PART 0: check the console
@@ -46,6 +46,7 @@ if (isOpen(now.getDay(), now.getHours())) {
 let menu = [];           // PART 8: change to  let menu = [];
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
+let sortOrder = 'name';
 let order = loadOrder();                // PART 6: change to  let order = loadOrder();
 
 // ---------------------------------------------------------------------
@@ -53,6 +54,8 @@ let order = loadOrder();                // PART 6: change to  let order = loadOr
 // ---------------------------------------------------------------------
 const menuBody = document.querySelector('#menu-body');
 const menuStatus = document.querySelector('#menu-status');
+const searchInput = document.querySelector('#search');
+const sortSelect = document.querySelector('#sort');
 
 // 4a. Return a <tr> with five <td>s: name, description, size, price, Add button
 function createRow(item) {
@@ -105,15 +108,42 @@ filters.addEventListener('click', (event) => {
 });
 
 
-// 5b. Search box ("input" event)
-document.querySelector('#search').addEventListener('input', (event) => {
-  searchText = event.target.value;
+// 5b. Debounce search so filtering waits until typing pauses.
+let searchTimer;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchText = searchInput.value;
+    renderMenu();
+  }, 300);
+});
+
+sortSelect.addEventListener('change', () => {
+  sortOrder = sortSelect.value;
+  renderMenu();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+
+  clearTimeout(searchTimer);
+  searchInput.value = '';
+  searchText = '';
+  category = 'all';
+  for (const button of filters.querySelectorAll('.filter')) {
+    button.classList.toggle('is-active', button.dataset.category === 'all');
+  }
   renderMenu();
 });
 
 // 5c – change renderMenu(): the first line and the status at the end
 function renderMenu() {
-  const visible = searchItems(filterByCategory(menu, category), searchText);
+  const filtered = searchItems(filterByCategory(menu, category), searchText);
+  const visible = filtered.toSorted((a, b) => {
+    if (sortOrder === 'price-asc') return a.price - b.price;
+    if (sortOrder === 'price-desc') return b.price - a.price;
+    return a.name.localeCompare(b.name);
+  });
  
   menuBody.replaceChildren();
   for (const item of visible) {
@@ -151,15 +181,43 @@ menuBody.addEventListener('click', (event) => {
 
 // 6b. Draw the order (given – read it carefully, you will be asked about it)
 function renderOrder() {
-  orderList.innerHTML = '';
+  orderList.replaceChildren();
   for (const line of order) {
     const li = document.createElement('li');
-    li.innerHTML = `
-      <span class="item-name"></span>
-      <span class="qty">× ${line.qty}</span>
-      <span class="line-price">${formatPrice(line.price * line.qty)}</span>
-      <button type="button" class="remove-btn" data-id="${line.id}" aria-label="Remove">×</button>`;
-    li.querySelector('.item-name').textContent = line.name;   // text, never HTML
+    const name = document.createElement('span');
+    name.className = 'item-name';
+    name.textContent = line.name;
+
+    const decreaseButton = document.createElement('button');
+    decreaseButton.type = 'button';
+    decreaseButton.className = 'quantity-btn decrease-btn';
+    decreaseButton.dataset.id = line.id;
+    decreaseButton.textContent = '−';
+    decreaseButton.setAttribute('aria-label', `Decrease ${line.name} quantity`);
+
+    const quantity = document.createElement('span');
+    quantity.className = 'qty';
+    quantity.textContent = `× ${line.qty}`;
+
+    const increaseButton = document.createElement('button');
+    increaseButton.type = 'button';
+    increaseButton.className = 'quantity-btn increase-btn';
+    increaseButton.dataset.id = line.id;
+    increaseButton.textContent = '+';
+    increaseButton.setAttribute('aria-label', `Increase ${line.name} quantity`);
+
+    const price = document.createElement('span');
+    price.className = 'line-price';
+    price.textContent = formatPrice(line.price * line.qty);
+
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'remove-btn';
+    removeButton.dataset.id = line.id;
+    removeButton.textContent = '×';
+    removeButton.setAttribute('aria-label', `Remove ${line.name} from your order`);
+
+    li.append(name, decreaseButton, quantity, increaseButton, price, removeButton);
     orderList.append(li);
   }
 
@@ -170,10 +228,18 @@ function renderOrder() {
 
 // 6c. Remove buttons (delegation on orderList) and the "Clear order" button
 orderList.addEventListener('click', (event) => {
-  const button = event.target.closest('.remove-btn');
+  const button = event.target.closest('.remove-btn, .increase-btn, .decrease-btn');
   if (!button) return;
- 
-  order = removeFromOrder(order, Number(button.dataset.id));
+
+  const id = Number(button.dataset.id);
+  if (button.classList.contains('remove-btn')) {
+    order = removeFromOrder(order, id);
+  } else if (button.classList.contains('decrease-btn')) {
+    order = decreaseQty(order, id);
+  } else {
+    const item = order.find((line) => line.id === id);
+    if (item) order = addToOrder(order, item);
+  }
   saveOrder();
   renderOrder();
 });
@@ -195,6 +261,21 @@ function loadOrder() {
   const saved = localStorage.getItem('byteCafeOrder');
   return saved ? JSON.parse(saved) : [];
 }
+
+// Restore the saved theme and keep the toggle's accessible state in sync.
+const themeToggle = document.querySelector('#theme-toggle');
+document.body.classList.toggle('dark', localStorage.getItem('byteCafeDarkMode') === 'true');
+function updateThemeToggle() {
+  const isDark = document.body.classList.contains('dark');
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+}
+updateThemeToggle();
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('byteCafeDarkMode', String(document.body.classList.contains('dark')));
+  updateThemeToggle();
+});
 
 // ---------------------------------------------------------------------
 // PART 7 – Form validation with the Constraint Validation API
@@ -298,3 +379,36 @@ async function loadMenu() {
 // ---------------------------------------------------------------------
 loadMenu();                  // PART 8: replace with loadMenu();
 renderOrder();
+loadEvents();
+
+async function loadEvents() {
+  const eventList = document.querySelector('.event-list');
+  const eventStatus = document.querySelector('#events-status');
+  eventStatus.textContent = 'Loading events…';
+  try {
+    const response = await fetch('data/events.json');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const events = await response.json();
+    eventList.replaceChildren();
+    for (const event of events) {
+      const item = document.createElement('li');
+      const day = document.createElement('strong');
+      day.textContent = event.day;
+      item.append(day, document.createTextNode(` – ${event.title}`));
+      if (event.tag) {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = event.tag;
+        item.append(' ', tag);
+      }
+      eventList.append(item);
+    }
+    eventStatus.textContent = '';
+  } catch (error) {
+    console.error('Could not load events:', error);
+    eventStatus.textContent = 'Sorry, events could not be loaded.';
+    eventStatus.classList.add('is-error');
+  }
+}

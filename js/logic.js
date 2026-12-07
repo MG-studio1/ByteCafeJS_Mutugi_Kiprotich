@@ -78,3 +78,15 @@ export function addToOrder(order, item) {
 export function removeFromOrder(order, id) {
   return order.filter((line) => line.id !== id);
 }
+
+export function decreaseQty(order, id) {
+  const line = order.find((item) => item.id === id);
+  if (!line) {
+    return order;
+  }
+  if (line.qty <= 1) {
+    return removeFromOrder(order, id);
+  }
+  return order.map((item) =>
+    item.id === id ? { ...item, qty: item.qty - 1 } : item);
+}

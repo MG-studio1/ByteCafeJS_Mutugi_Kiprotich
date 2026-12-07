@@ -100,6 +100,16 @@ a:active  { color: #8b0000; }
   color: #fff;
 }
 
+.theme-toggle {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* ---------- PART 6 & 7: Navigation list ---------- */
 .nav-list {
   list-style-type: none;     /* remove bullets */
@@ -515,6 +525,22 @@ main > section {             /* child combinator */
   border-radius: 6px;
 }
 
+.sort {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sort select {
+  min-width: 10rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #c9b8a6;
+  border-radius: 6px;
+}
+
 .status {
   min-height: 1.6em;
   margin: 0 0 0.5rem;
@@ -574,6 +600,23 @@ main > section {             /* child combinator */
 .order-list .item-name { flex: 1; }
 .order-list .qty { color: var(--muted); }
 
+.quantity-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--brown);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--brown);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quantity-btn:hover {
+  background-color: var(--brown);
+  color: #fff;
+}
+
 .remove-btn {
   border: none;
   background: none;
@@ -617,9 +660,80 @@ main > section {             /* child combinator */
   color: #2e7d4f;
 }
 
+body.dark {
+  --cream: #181614;
+  --text: #eee8e0;
+  --muted: #b7aaa0;
+  background-color: var(--cream);
+  color: var(--text);
+}
+
+body.dark h1,
+body.dark h2,
+body.dark h3 {
+  color: #f0c879;
+}
+
+body.dark .hero h1 {
+  color: #fff;
+}
+
+body.dark .menu-table,
+body.dark .order-panel,
+body.dark .booking-form {
+  background-color: #292521;
+}
+
+body.dark .menu-table tbody tr:nth-child(even) {
+  background-color: #342e28;
+}
+
+body.dark .menu-table tbody tr:hover {
+  background-color: #44392d;
+}
+
+body.dark .filter,
+body.dark .search input,
+body.dark .sort select,
+body.dark .booking-form input,
+body.dark .booking-form textarea {
+  background-color: #292521;
+  color: var(--text);
+}
+
+body.dark .filter.is-active {
+  background-color: var(--brown);
+  color: #fff;
+}
+
+body.dark .btn-secondary,
+body.dark .quantity-btn {
+  border-color: #f0c879;
+  color: #f0c879;
+}
+
+body.dark .btn-secondary:hover,
+body.dark .quantity-btn:hover {
+  background-color: #f0c879;
+  color: #292521;
+}
+
+body.dark .booking-form input[type="email"] {
+  background-color: #292521;
+}
+
+body.dark .booking-form input.is-invalid {
+  background-color: #402624;
+}
+
+body.dark .tag {
+  border-color: #f0c879;
+}
+
 @media (max-width: 640px) {
   .booking-form .error,
   .booking-form .hint { grid-column: 1; }
   .search input { min-width: 0; }
   .menu-tools { align-items: stretch; flex-direction: column; }
+  .sort select { min-width: 0; }
 }

@@ -24,6 +24,7 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
   </header>
 
   <!-- ================= HERO ================= -->
@@ -51,6 +52,14 @@
         <div class="search">
           <label for="search">Search the menu</label>
           <input id="search" type="search" placeholder="e.g. chai" autocomplete="off">
+        </div>
+        <div class="sort">
+          <label for="sort">Sort menu</label>
+          <select id="sort">
+            <option value="name">Name</option>
+            <option value="price-asc">Price low–high</option>
+            <option value="price-desc">Price high–low</option>
+          </select>
         </div>
       </div>
 
@@ -89,11 +98,8 @@
     <!-- ================= EVENTS (list) ================= -->
     <section id="events" class="events">
       <h2>Upcoming Events</h2>
+      <p class="status" id="events-status" aria-live="polite">Loading events…</p>
       <ol class="event-list">
-        <li><strong>Monday</strong> – Beginners' HTML &amp; CSS Clinic <span class="tag">Free</span></li>
-        <li><strong>Wednesday</strong> – JavaScript Study Group</li>
-        <li><strong>Friday</strong> – Hackathon Warm-up Night <span class="tag">Members</span></li>
-        <li><strong>Saturday</strong> – Open Mic: Demo Your Project</li>
       </ol>
     </section>
 
